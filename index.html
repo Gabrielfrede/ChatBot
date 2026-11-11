@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClínicaBot</title>
+<style>
+:root{color-scheme:light;--ink:#18332f;--muted:#4b625e;--brand:#195b4e;--line:#d5e3de;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#edf4ef;color:var(--ink);font:16px/1.5 "Inter","Segoe UI",sans-serif}
+main{width:min(760px,calc(100% - 32px));margin:clamp(20px,6vh,64px) auto}
+header{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+.logo{display:grid;place-items:center;background:var(--brand);color:white;width:56px;height:56px;border-radius:17px;font-size:27px}
+h1{font-size:clamp(29px,5vw,42px);line-height:1.05;letter-spacing:-.04em;margin:0 0 5px}
+p{margin:0} header p,.nota{color:var(--muted)}
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 12px 38px #16392d0e}
+#mensagens{padding:24px;min-height:260px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.msg{padding:12px 15px;border-radius:15px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:#eef4f0;border-bottom-left-radius:4px}
+.voce{align-self:flex-end;background:var(--brand);color:white;border-bottom-right-radius:4px}
+.opcoes,.atalhos{display:flex;gap:8px;flex-wrap:wrap}
+.opcoes{margin-top:2px}.atalhos{padding:0 24px 13px}
+button,input{font:inherit}
+button{border:1px solid #aec9bd;border-radius:10px;background:white;color:var(--brand);padding:8px 13px;cursor:pointer}
+button:hover:not(:disabled){background:#e4f0e9}
+button:disabled{cursor:default;opacity:.58}
+form{display:flex;gap:8px;padding:15px 24px;border-top:1px solid var(--line)}
+input{min-width:0;flex:1;padding:10px 12px;border:1px solid #aec9bd;border-radius:10px}
+button.enviar{background:var(--brand);color:white;border-color:var(--brand);font-weight:600}
+button.enviar:hover:not(:disabled){background:#10463b}
+:focus-visible{outline:3px solid #287d68;outline-offset:3px}
+.nota{margin:12px 4px 0;font-size:14px}
+@media(max-width:440px){#mensagens{padding:16px}.atalhos,form{padding-left:16px;padding-right:16px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo" aria-hidden="true">+</div><div><h1>ClínicaBot</h1><p>Atendimento e agendamento simulado</p></div></header>
+<section class="chat" aria-label="Chat do ClínicaBot">
+  <div id="mensagens" role="log" aria-label="Conversa" aria-live="polite">
+    <p class="msg bot">Olá! Posso informar os horários da clínica, consultar convênios ou ajudar a marcar uma consulta.</p>
+  </div>
+  <div class="atalhos" aria-label="Perguntas rápidas">
+    <button type="button" data-pergunta="agendar">Agendar consulta</button>
+    <button type="button" data-pergunta="Qual é o horário de funcionamento?">Funcionamento</button>
+    <button type="button" data-pergunta="Quais convênios vocês aceitam?">Convênios</button>
+  </div>
+  <form>
+    <input id="mensagem" aria-label="Sua mensagem" placeholder="Digite sua mensagem" required maxlength="500" autocomplete="off">
+    <button class="enviar" type="submit">Enviar</button>
+  </form>
+</section>
+<p class="nota">Demonstração acadêmica com dados fictícios. Use perguntas sem informações pessoais.</p>
+</main>
+<script>
+const conversa = document.querySelector("#mensagens");
+const campo = document.querySelector("#mensagem");
+const enviar = document.querySelector(".enviar");
+let ocupado = false;
+
+function mensagem(texto, autor) {
+  const linha = document.createElement("p");
+  linha.className = "msg " + autor;
+  linha.textContent = texto;
+  conversa.append(linha);
+  conversa.scrollTop = conversa.scrollHeight;
+}
+
+async function solicitar(acao, valor, rotulo) {
+  if (ocupado) return;
+  ocupado = true;
+  enviar.disabled = true;
+  mensagem(rotulo, "voce");
+  try {
+    const http = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({acao, valor}),
+    });
+    if (!http.ok) throw new Error("Falha no atendimento");
+    const dados = await http.json();
+    conversa.querySelectorAll(".opcoes button").forEach(botao => botao.disabled = true);
+    mensagem(dados.texto, "bot");
+    if (dados.opcoes.length) {
+      const grupo = document.createElement("div");
+      grupo.className = "opcoes";
+      for (const item of dados.opcoes) {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.textContent = item.rotulo;
+        botao.addEventListener("click", () => solicitar(item.acao, item.valor, item.rotulo));
+        grupo.append(botao);
+      }
+      conversa.append(grupo);
+      conversa.scrollTop = conversa.scrollHeight;
+      grupo.querySelector("button").focus();
+    } else {
+      campo.focus();
+    }
+  } catch {
+    mensagem("Não consegui conectar ao ClínicaBot. Confira se o servidor está aberto e tente novamente.", "bot");
+  } finally {
+    ocupado = false;
+    enviar.disabled = false;
+  }
+}
+
+document.querySelector("form").addEventListener("submit", evento => {
+  evento.preventDefault();
+  const texto = campo.value.trim();
+  if (!texto || ocupado) return;
+  campo.value = "";
+  solicitar("mensagem", texto, texto);
+});
+document.querySelectorAll("[data-pergunta]").forEach(botao => {
+  botao.addEventListener("click", () => solicitar("mensagem", botao.dataset.pergunta, botao.textContent));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "especialidade": "Clínica geral",
+    "data": "2026-11-16",
+    "hora": "09:00",
+    "status": "reservado",
+    "codigo_reserva": "C001"
+  },
+  {
+    "id": 2,
+    "especialidade": "Clínica geral",
+    "data": "2026-11-18",
+    "hora": "11:00",
+    "status": "disponivel",
+    "codigo_reserva": null
+  },
+  {
+    "id": 3,
+    "especialidade": "Clínica geral",
+    "data": "2026-11-20",
+    "hora": "15:00",
+    "status": "disponivel",
+    "codigo_reserva": null
+  },
+  {
+    "id": 4,
+    "especialidade": "Dermatologia",
+    "data": "2026-11-17",
+    "hora": "14:00",
+    "status": "disponivel",
+    "codigo_reserva": null
+  },
+  {
+    "id": 5,
+    "especialidade": "Dermatologia",
+    "data": "2026-11-19",
+    "hora": "10:00",
+    "status": "reservado",
+    "codigo_reserva": "C005"
+  },
+  {
+    "id": 6,
+    "especialidade": "Dermatologia",
+    "data": "2026-11-20",
+    "hora": "16:00",
+    "status": "disponivel",
+    "codigo_reserva": null
+  }
+]

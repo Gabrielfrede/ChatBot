@@ -1,0 +1,85 @@
+[
+  {
+    "intencao": "horario_funcionamento",
+    "categoria": "funcionamento_localizacao",
+    "perguntas": [
+      "Qual é o horário de funcionamento?",
+      "A clínica abre aos sábados?",
+      "Que horas a clínica abre?",
+      "Até que horas vocês atendem?",
+      "Vocês funcionam no fim de semana?"
+    ],
+    "resposta": "Atendemos de segunda a sexta, das 8h às 18h."
+  },
+  {
+    "intencao": "localizacao",
+    "categoria": "funcionamento_localizacao",
+    "perguntas": [
+      "Onde fica a clínica?",
+      "Qual é o endereço?",
+      "Como chego à clínica?"
+    ],
+    "resposta": "O endereço simulado é Rua da Clínica Modelo, 100, em Palhoça (SC)."
+  },
+  {
+    "intencao": "especialidades",
+    "categoria": "especialidades",
+    "perguntas": [
+      "Quais especialidades vocês atendem?",
+      "Tem dermatologista?",
+      "Vocês atendem clínica geral?",
+      "Quais são as especialidades disponíveis?"
+    ],
+    "resposta": "Oferecemos clínica geral e dermatologia."
+  },
+  {
+    "intencao": "convenios",
+    "categoria": "convenios_documentos",
+    "perguntas": [
+      "Quais convênios vocês aceitam?",
+      "A clínica atende por plano de saúde?",
+      "Quais planos são aceitos?"
+    ],
+    "resposta": "Nesta simulação, aceitamos Plano Alfa e Plano Beta."
+  },
+  {
+    "intencao": "documentos",
+    "categoria": "convenios_documentos",
+    "perguntas": [
+      "Quais documentos preciso levar?",
+      "Preciso levar a carteirinha do plano?",
+      "O que preciso apresentar na recepção?"
+    ],
+    "resposta": "A clínica fictícia solicita documento com foto e, para atendimento por convênio, a carteirinha do plano. Não envie documentos pelo chat."
+  },
+  {
+    "intencao": "iniciar_agendamento",
+    "categoria": "agendamento",
+    "perguntas": [
+      "Quero marcar uma consulta. Como faço?",
+      "Quero agendar um atendimento.",
+      "Como faço para reservar uma consulta?"
+    ],
+    "acao": "iniciar_agendamento"
+  },
+  {
+    "intencao": "consultar_vagas",
+    "categoria": "agendamento",
+    "perguntas": [
+      "Quais horários têm para dermatologia?",
+      "Tem vaga para clínica geral?",
+      "Quais são as vagas para consulta?"
+    ],
+    "acao": "consultar_vagas"
+  },
+  {
+    "intencao": "selecionar_horario",
+    "categoria": "agendamento",
+    "perguntas": [
+      "Posso marcar dermatologia na quinta às 10h?",
+      "Quero reservar clínica geral na quarta às 11h.",
+      "Pode marcar dermatologia na terça às 14h?"
+    ],
+    "acao": "selecionar_horario"
+  }
+]
