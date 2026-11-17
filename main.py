@@ -105,10 +105,13 @@ def agendar(agenda, especialidade=None):
     print(f"ClínicaBot: Consulta simulada confirmada. Código {codigo}.")
 
 
-def registrar_reserva(agenda, vaga):
+def registrar_reserva(agenda, vaga, paciente=None):
     codigo = f'C{vaga["id"]:03d}'
+    dados = {"status": "reservado", "codigo_reserva": codigo}
+    if paciente is not None:
+        dados["paciente"] = paciente
     atualizada = [
-        dict(item, status="reservado", codigo_reserva=codigo)
+        dict(item, **dados)
         if item["id"] == vaga["id"] else item
         for item in agenda
     ]
@@ -119,7 +122,7 @@ def registrar_reserva(agenda, vaga):
         encoding="utf-8",
     )
     temporario.replace(ARQUIVO_AGENDA)
-    vaga.update(status="reservado", codigo_reserva=codigo)
+    vaga.update(dados)
     return codigo
 
 
@@ -182,7 +185,37 @@ def responder_consulta_direta(mensagem):
     return None
 
 
+SAUDACAO = re.compile(r"(?:oi+|ola|e ai|bom dia|boa tarde|boa noite|tudo bem)\b")
+CUMPRIMENTOS = {"bom dia": "Bom dia", "boa tarde": "Boa tarde", "boa noite": "Boa noite"}
+
+
+def separar_saudacao(mensagem):
+    resposta = "Olá"
+    teve_saudacao = False
+    while inicio := SAUDACAO.match(mensagem):
+        teve_saudacao = True
+        resposta = CUMPRIMENTOS.get(inicio.group(), resposta)
+        mensagem = mensagem[inicio.end():].lstrip(" ,.!?;:-")
+    return (resposta + "!" if teve_saudacao else ""), mensagem
+
+
 def interpretar(mensagem, agenda):
+    saudacao, pergunta = separar_saudacao(mensagem)
+    if saudacao and not pergunta:
+        return "responder", f"{saudacao} Como posso te ajudar hoje?"
+
+    if re.fullmatch(r"(?:(?:muito )?obrigad[oa]|valeu|agradeco|brigad[oa])", pergunta):
+        return "responder", "De nada! Se precisar de mais alguma coisa, estou por aqui."
+    if re.fullmatch(r"(?:tchau|ate logo|ate mais|ate a proxima)", pergunta):
+        return "responder", "Até mais! Se precisar, é só voltar."
+
+    acao, valor = interpretar_pergunta(pergunta, agenda)
+    if saudacao and acao == "responder":
+        valor = f"{saudacao} {valor}"
+    return acao, valor
+
+
+def interpretar_pergunta(mensagem, agenda):
     if mensagem == "agendar":
         return "agendar", None
     resposta = responder_consulta_direta(mensagem)

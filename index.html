@@ -31,6 +31,11 @@ button.enviar:hover:not(:disabled){background:#10463b}
 :focus-visible{outline:3px solid #287d68;outline-offset:3px}
 .nota{margin:12px 4px 0;font-size:14px}
 @media(max-width:440px){#mensagens{padding:16px}.atalhos,form{padding-left:16px;padding-right:16px}}
+.paciente{display:grid;gap:8px;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0;width:min(100%,400px)}
+.paciente label{display:grid;gap:3px}
+.paciente label[hidden]{display:none}
+.paciente select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}
+.paciente small{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -79,8 +84,40 @@ async function solicitar(acao, valor, rotulo) {
     });
     if (!http.ok) throw new Error("Falha no atendimento");
     const dados = await http.json();
-    conversa.querySelectorAll(".opcoes button").forEach(botao => botao.disabled = true);
+    conversa.querySelectorAll(".opcoes button, .opcoes input, .paciente button, .paciente input, .paciente select").forEach(botao => botao.disabled = true);
+    conversa.querySelectorAll(".paciente").forEach(form => form.remove());
     mensagem(dados.texto, "bot");
+    if (dados.paciente) {
+      mostrarFormulario(dados.paciente, acao === "confirmar" ? valor : {});
+    }
+    if (dados.calendario) {
+      const {especialidade, min, max} = dados.calendario;
+      const grupo = document.createElement("div");
+      grupo.className = "opcoes";
+      const data = document.createElement("input");
+      data.type = "date";
+      data.min = min;
+      data.max = max;
+      data.required = true;
+      data.setAttribute("aria-label", "Data da consulta");
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.textContent = "Ver horários";
+      data.addEventListener("input", () => data.setCustomValidity(""));
+      botao.addEventListener("click", () => {
+        if (!data.reportValidity()) return;
+        const dia = new Date(data.value + "T12:00:00").getDay();
+        if (dia === 0 || dia === 6) {
+          data.setCustomValidity("Escolha uma data de segunda a sexta.");
+          data.reportValidity();
+          return;
+        }
+        const [ano, mes, diaMes] = data.value.split("-");
+        solicitar("data", {especialidade, data: data.value}, `${diaMes}/${mes}/${ano}`);
+      });
+      grupo.append(data, botao);
+      conversa.append(grupo);
+    }
     if (dados.opcoes.length) {
       const grupo = document.createElement("div");
       grupo.className = "opcoes";
@@ -94,7 +131,7 @@ async function solicitar(acao, valor, rotulo) {
       conversa.append(grupo);
       conversa.scrollTop = conversa.scrollHeight;
       grupo.querySelector("button").focus();
-    } else {
+    } else if (!dados.paciente) {
       campo.focus();
     }
   } catch {
@@ -103,6 +140,84 @@ async function solicitar(acao, valor, rotulo) {
     ocupado = false;
     enviar.disabled = false;
   }
+}
+
+function mostrarFormulario({token, erro, planos}, valores) {
+  const form = document.createElement("form");
+  form.className = "paciente";
+  const aviso = document.createElement("small");
+  aviso.textContent = "Demonstração acadêmica. Preencha com dados fictícios.";
+  form.append(aviso);
+  if (erro) {
+    const mensagemErro = document.createElement("p");
+    mensagemErro.setAttribute("role", "alert");
+    mensagemErro.textContent = erro;
+    form.append(mensagemErro);
+  }
+  for (const [chave, rotulo, limite] of [
+    ["nome", "Nome do paciente", 100], ["cpf", "CPF (11 dígitos)", 14],
+    ["telefone", "Telefone com DDD", 20],
+  ]) {
+    const label = document.createElement("label");
+    label.textContent = rotulo;
+    const input = document.createElement("input");
+    input.name = chave;
+    input.required = true;
+    input.maxLength = limite;
+    input.autocomplete = "off";
+    if (chave !== "nome") input.inputMode = "numeric";
+    input.value = valores[chave] || "";
+    label.append(input);
+    form.append(label);
+  }
+  function adicionarSelecao(nome, rotulo, opcoes) {
+    const label = document.createElement("label");
+    label.textContent = rotulo;
+    const campo = document.createElement("select");
+    campo.name = nome;
+    for (const [valor, texto] of opcoes) {
+      campo.add(new Option(texto, valor));
+    }
+    campo.value = valores[nome] || "";
+    label.append(campo);
+    form.append(label);
+    return {label, campo};
+  }
+  const tipo = adicionarSelecao("tipo_atendimento", "Tipo de atendimento", [
+    ["", "Selecione"], ["particular", "Particular"], ["convenio", "Convênio"],
+  ]).campo;
+  tipo.required = true;
+  const convenio = adicionarSelecao("convenio", "Qual convênio?", [
+    ["", "Selecione o plano"], ...planos.map(plano => [plano, plano]),
+  ]);
+  function atualizarConvenio() {
+    const usarConvenio = tipo.value === "convenio";
+    convenio.label.hidden = !usarConvenio;
+    convenio.campo.disabled = !usarConvenio;
+    convenio.campo.required = usarConvenio;
+  }
+  tipo.addEventListener("change", atualizarConvenio);
+  atualizarConvenio();
+
+  const acoes = document.createElement("div");
+  acoes.className = "atalhos";
+  const confirmar = document.createElement("button");
+  confirmar.type = "submit";
+  confirmar.textContent = "Confirmar reserva";
+  const cancelar = document.createElement("button");
+  cancelar.type = "button";
+  cancelar.textContent = "Desistir";
+  cancelar.addEventListener("click", () => solicitar("cancelar", token, "Desistir"));
+  acoes.append(confirmar, cancelar);
+  form.append(acoes);
+  form.addEventListener("submit", evento => {
+    evento.preventDefault();
+    const dados = Object.fromEntries(new FormData(form));
+    solicitar("confirmar", {token, ...dados}, "Confirmar reserva");
+  });
+  conversa.append(form);
+  conversa.scrollTop = conversa.scrollHeight;
+  form.querySelector("input").focus();
 }
 
 document.querySelector("form").addEventListener("submit", evento => {

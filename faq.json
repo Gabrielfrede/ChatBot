@@ -7,7 +7,12 @@
       "A clínica abre aos sábados?",
       "Que horas a clínica abre?",
       "Até que horas vocês atendem?",
-      "Vocês funcionam no fim de semana?"
+      "Vocês funcionam no fim de semana?",
+      "Qual o expediente da clínica?",
+      "Qual é o horário de atendimento?",
+      "Vocês atendem na sexta-feira?",
+      "Qual o horário de abertura e fechamento?",
+      "A clínica atende aos domingos?"
     ],
     "resposta": "Atendemos de segunda a sexta, das 8h às 18h."
   },
@@ -17,7 +22,12 @@
     "perguntas": [
       "Onde fica a clínica?",
       "Qual é o endereço?",
-      "Como chego à clínica?"
+      "Como chego à clínica?",
+      "Qual a localização da clínica?",
+      "Em que rua fica a clínica?",
+      "Onde vocês estão localizados?",
+      "Qual é o endereço da unidade?",
+      "Onde é o local do atendimento?"
     ],
     "resposta": "O endereço simulado é Rua da Clínica Modelo, 100, em Palhoça (SC)."
   },
@@ -28,7 +38,12 @@
       "Quais especialidades vocês atendem?",
       "Tem dermatologista?",
       "Vocês atendem clínica geral?",
-      "Quais são as especialidades disponíveis?"
+      "Quais são as especialidades disponíveis?",
+      "Quais áreas médicas estão disponíveis?",
+      "Vocês têm atendimento de dermatologia?",
+      "Que tipos de consulta a clínica oferece?",
+      "Tem consulta com clínico geral?",
+      "Quais serviços médicos vocês oferecem?"
     ],
     "resposta": "Oferecemos clínica geral e dermatologia."
   },
@@ -38,7 +53,12 @@
     "perguntas": [
       "Quais convênios vocês aceitam?",
       "A clínica atende por plano de saúde?",
-      "Quais planos são aceitos?"
+      "Quais planos são aceitos?",
+      "Com quais planos de saúde vocês trabalham?",
+      "Que convênios são atendidos pela clínica?",
+      "Quais operadoras de saúde a clínica aceita?",
+      "Vocês trabalham com convênios?",
+      "Quais são os planos de saúde conveniados?"
     ],
     "resposta": "Nesta simulação, aceitamos Plano Alfa e Plano Beta."
   },
@@ -48,7 +68,12 @@
     "perguntas": [
       "Quais documentos preciso levar?",
       "Preciso levar a carteirinha do plano?",
-      "O que preciso apresentar na recepção?"
+      "O que preciso apresentar na recepção?",
+      "O que devo levar no dia da consulta?",
+      "Que documentação é necessária para a consulta?",
+      "Preciso apresentar documento de identificação?",
+      "Quais documentos são exigidos na recepção?",
+      "Precisa levar identidade e cartão do convênio?"
     ],
     "resposta": "A clínica fictícia solicita documento com foto e, para atendimento por convênio, a carteirinha do plano. Não envie documentos pelo chat."
   },
@@ -58,7 +83,12 @@
     "perguntas": [
       "Quero marcar uma consulta. Como faço?",
       "Quero agendar um atendimento.",
-      "Como faço para reservar uma consulta?"
+      "Como faço para reservar uma consulta?",
+      "Gostaria de marcar uma consulta médica.",
+      "Preciso fazer um agendamento.",
+      "Como posso marcar uma consulta?",
+      "Dá para agendar uma consulta?",
+      "Quero fazer uma reserva de consulta."
     ],
     "acao": "iniciar_agendamento"
   },
@@ -68,7 +98,12 @@
     "perguntas": [
       "Quais horários têm para dermatologia?",
       "Tem vaga para clínica geral?",
-      "Quais são as vagas para consulta?"
+      "Quais são as vagas para consulta?",
+      "Tem horário disponível para dermatologia?",
+      "Quando tem vaga para clínica geral?",
+      "Quais dias têm horário livre para dermatologia?",
+      "Consigo ver a disponibilidade de clínica geral?",
+      "Pode mostrar os horários livres para dermatologia?"
     ],
     "acao": "consultar_vagas"
   },
@@ -78,7 +113,12 @@
     "perguntas": [
       "Posso marcar dermatologia na quinta às 10h?",
       "Quero reservar clínica geral na quarta às 11h.",
-      "Pode marcar dermatologia na terça às 14h?"
+      "Pode marcar dermatologia na terça às 14h?",
+      "Quero marcar dermatologia às 14h.",
+      "Gostaria de reservar clínica geral às 9h.",
+      "Posso agendar dermatologia na quinta de manhã?",
+      "Quero agendar clínica geral na sexta à tarde.",
+      "Posso reservar dermatologia na sexta às 16h?"
     ],
     "acao": "selecionar_horario"
   }
