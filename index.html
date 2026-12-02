@@ -10,36 +10,82 @@
 <style>
 :root {
   color-scheme: light;
-  --bg-app: #f4f7f6;
+  --bg-app: #0f172a;
   --surface: #ffffff;
-  --brand-primary: #0f766e;
-  --brand-hover: #115e59;
-  --brand-light: #ccfbf1;
+  --brand-primary: #0d9488;
+  --brand-gradient: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+  --brand-hover: #0f766e;
+  --brand-light: #f0fdf4;
   --text-main: #0f172a;
   --text-muted: #64748b;
   --border-color: #e2e8f0;
   --bot-msg-bg: #f8fafc;
-  --user-msg-bg: #0f766e;
-  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
-  --shadow-lg: 0 20px 25px -5px rgba(15, 118, 110, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --user-msg-bg: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background-color: var(--bg-app);
+  background-color: #0b1329;
+  position: relative;
   color: var(--text-main);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  padding: 16px;
+  padding: 20px 16px;
+  overflow-x: hidden;
 }
 
+/* --- LUZES DE FUNDO (AMBIENT GLOW EFFECTS) --- */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(90px);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+body::before {
+  width: 450px;
+  height: 450px;
+  background: radial-gradient(circle, rgba(13, 148, 136, 0.4) 0%, rgba(0, 0, 0, 0) 70%);
+  top: -100px;
+  left: -100px;
+  animation: floatLight1 12s infinite alternate ease-in-out;
+}
+
+body::after {
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(30, 58, 138, 0.4) 0%, rgba(0, 0, 0, 0) 70%);
+  bottom: -150px;
+  right: -100px;
+  animation: floatLight2 15s infinite alternate ease-in-out;
+}
+
+@keyframes floatLight1 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(120px, 80px) scale(1.15); }
+}
+
+@keyframes floatLight2 {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-100px, -90px) scale(1.2); }
+}
+/* ------------------------------------------- */
+
 main {
-  width: min(840px, 100%);
+  position: relative;
+  z-index: 1;
+  width: min(860px, 100%);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -49,43 +95,79 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--surface);
-  padding: 16px 24px;
-  border-radius: 16px;
-  border: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  padding: 18px 28px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
 }
 
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 18px;
 }
 
-.logo {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--brand-primary), #0d9488);
-  color: white;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  font-size: 22px;
-  font-weight: 700;
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+/* --- ROBÔ VETORIAL AVANÇADO E ANIMAÇÃO DA BOCA --- */
+.robot-avatar-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0fdf4;
+  border: 2px solid #a7f3d0;
+  border-radius: 20px;
+  padding: 8px;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.15);
+  transition: all 0.3s ease;
 }
+
+#robot-svg {
+  overflow: visible;
+}
+
+.robot-talking {
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.4), 0 4px 12px rgba(13, 148, 136, 0.2);
+  border-color: #34d399;
+  animation: pulseGlow 1.5s infinite alternate;
+}
+
+.robot-talking #robot-mouth {
+  animation: talk 0.18s infinite alternate ease-in-out;
+}
+
+.robot-talking #robot-antenna-led {
+  animation: blink 0.3s infinite alternate;
+}
+
+@keyframes pulseGlow {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.03); }
+}
+
+@keyframes talk {
+  0% { height: 3px; y: 56px; rx: 1.5px; }
+  100% { height: 14px; y: 50px; rx: 5px; }
+}
+
+@keyframes blink {
+  0% { fill: #0d9488; }
+  100% { fill: #22c55e; filter: drop-shadow(0 0 4px #22c55e); }
+}
+/* -------------------------------------- */
 
 h1 {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   margin: 0;
   color: var(--text-main);
 }
 
 header p {
-  margin: 2px 0 0;
-  font-size: 0.85rem;
+  margin: 3px 0 0;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
@@ -93,12 +175,12 @@ header p {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: #059669;
+  color: #047857;
   background: #ecfdf5;
-  padding: 6px 12px;
-  border-radius: 20px;
+  padding: 8px 16px;
+  border-radius: 99px;
   border: 1px solid #a7f3d0;
 }
 
@@ -107,13 +189,14 @@ header p {
   height: 8px;
   background: #10b981;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px #d1fae5;
+  box-shadow: 0 0 0 3px #d1fae5;
 }
 
 .chat {
-  background: var(--surface);
-  border: 1px solid var(--border-color);
-  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 24px;
   overflow: hidden;
   box-shadow: var(--shadow-lg);
   display: flex;
@@ -121,13 +204,13 @@ header p {
 }
 
 #mensagens {
-  padding: 24px;
-  height: 520px;
-  max-height: 60vh;
+  padding: 28px;
+  height: 480px;
+  max-height: 58vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   scroll-behavior: smooth;
 }
 
@@ -136,23 +219,23 @@ header p {
 }
 #mensagens::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 4px;
+  border-radius: 10px;
 }
 
 .msg {
-  padding: 14px 18px;
-  border-radius: 16px;
-  max-width: 82%;
+  padding: 15px 20px;
+  border-radius: 20px;
+  max-width: 80%;
   font-size: 0.95rem;
-  line-height: 1.5;
+  line-height: 1.55;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-  animation: fadeIn 0.2s ease-out;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -169,11 +252,12 @@ header p {
   background: var(--user-msg-bg);
   color: white;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
 }
 
 .opcoes, .atalhos {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -183,29 +267,31 @@ header p {
 }
 
 .atalhos {
-  padding: 0 24px 14px;
+  padding: 0 28px 16px;
 }
 
 button, input, select {
   font-family: inherit;
   font-size: 0.9rem;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 button {
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: 12px;
   background: white;
   color: var(--brand-primary);
-  padding: 8px 14px;
+  padding: 10px 16px;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: var(--shadow-sm);
 }
 
 button:hover:not(:disabled) {
   background: var(--brand-light);
   border-color: #99f6e4;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(13, 148, 136, 0.1);
 }
 
 button:disabled {
@@ -215,8 +301,8 @@ button:disabled {
 
 form {
   display: flex;
-  gap: 10px;
-  padding: 16px 24px;
+  gap: 12px;
+  padding: 18px 28px;
   background: #f8fafc;
   border-top: 1px solid var(--border-color);
 }
@@ -224,29 +310,32 @@ form {
 input {
   min-width: 0;
   flex: 1;
-  padding: 12px 16px;
+  padding: 13px 18px;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 14px;
   background: white;
   outline: none;
+  font-size: 0.95rem;
 }
 
 input:focus {
   border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+  box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
 }
 
 button.enviar {
-  background: var(--brand-primary);
+  background: var(--brand-gradient);
   color: white;
   border: none;
-  border-radius: 12px;
-  padding: 0 24px;
+  border-radius: 14px;
+  padding: 0 26px;
   font-weight: 600;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
 }
 
 button.enviar:hover:not(:disabled) {
-  background: var(--brand-hover);
+  opacity: 0.95;
+  transform: translateY(-1px);
 }
 
 :focus-visible {
@@ -255,21 +344,21 @@ button.enviar:hover:not(:disabled) {
 }
 
 .nota {
-  margin: 4px 8px 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  margin: 6px 8px 0;
+  font-size: 0.82rem;
+  color: #94a3b8;
   text-align: center;
 }
 
 .paciente {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   background: #ffffff;
   border: 1px solid var(--border-color);
-  border-radius: 14px;
-  padding: 18px;
+  border-radius: 16px;
+  padding: 20px;
   margin: 8px 0;
-  width: min(100%, 420px);
+  width: min(100%, 440px);
   box-shadow: var(--shadow-sm);
 }
 
@@ -284,24 +373,24 @@ button.enviar:hover:not(:disabled) {
 .paciente label[hidden] { display: none; }
 
 .paciente select, .paciente input {
-  padding: 10px;
+  padding: 11px;
   border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border-radius: 10px;
   background: white;
   color: var(--text-main);
 }
 
 .paciente small {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   display: block;
 }
 
 @media(max-width: 520px) {
-  header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  header { flex-direction: column; align-items: flex-start; gap: 14px; }
   .status-badge { align-self: flex-start; }
-  #mensagens { padding: 16px; height: 420px; }
-  .atalhos, form { padding-left: 16px; padding-right: 16px; }
+  #mensagens { padding: 18px; height: 400px; }
+  .atalhos, form { padding-left: 18px; padding-right: 18px; }
   .msg { max-width: 90%; }
 }
 </style>
@@ -310,7 +399,46 @@ button.enviar:hover:not(:disabled) {
 <main>
 <header>
   <div class="header-brand">
-    <div class="logo" aria-hidden="true">+</div>
+    <!-- Robozinho Vetorial com Efeito 3D e Boca Interativa -->
+    <div class="robot-avatar-container">
+      <svg id="robot-svg" viewBox="0 0 100 100" width="58" height="58">
+        <defs>
+          <linearGradient id="robotBodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#14b8a6" />
+            <stop offset="100%" stop-color="#0f766e" />
+          </linearGradient>
+          <linearGradient id="robotEarGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2dd4bf" />
+            <stop offset="100%" stop-color="#0d9488" />
+          </linearGradient>
+        </defs>
+
+        <!-- Antena -->
+        <line x1="50" y1="22" x2="50" y2="8" stroke="#0f766e" stroke-width="4" stroke-linecap="round" />
+        <circle cx="50" cy="6" r="5" fill="#0d9488" id="robot-antenna-led" />
+        
+        <!-- Orelhas -->
+        <rect x="10" y="40" width="8" height="20" rx="4" fill="url(#robotEarGrad)" />
+        <rect x="82" y="40" width="8" height="20" rx="4" fill="url(#robotEarGrad)" />
+        
+        <!-- Cabeça -->
+        <rect x="18" y="22" width="64" height="56" rx="16" fill="url(#robotBodyGrad)" />
+        
+        <!-- Olhos -->
+        <circle cx="36" cy="44" r="7.5" fill="#ffffff" />
+        <circle cx="64" cy="44" r="7.5" fill="#ffffff" />
+        <circle cx="36" cy="44" r="3.5" fill="#0f172a" />
+        <circle cx="64" cy="44" r="3.5" fill="#0f172a" />
+        <circle cx="38.5" cy="42" r="1.5" fill="#ffffff" />
+        <circle cx="66.5" cy="42" r="1.5" fill="#ffffff" />
+        
+        <!-- Fundo da Boca -->
+        <rect x="34" y="58" width="32" height="12" rx="6" fill="#064e3b" />
+        <!-- Boca Animada -->
+        <rect id="robot-mouth" x="37" y="62" width="26" height="4" rx="2" fill="#ffffff" />
+      </svg>
+    </div>
+
     <div>
       <h1>ClínicaBot Hospitalar</h1>
       <p>Atendimento virtual & Agendamentos</p>
@@ -346,7 +474,47 @@ button.enviar:hover:not(:disabled) {
 const conversa = document.querySelector("#mensagens");
 const campo = document.querySelector("#mensagem");
 const enviar = document.querySelector(".enviar");
+const robotSvg = document.querySelector("#robot-svg");
 let ocupado = false;
+
+function animarFalaRobo(texto) {
+  if (!robotSvg) return;
+  const container = robotSvg.closest('.robot-avatar-container');
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  if ('speechSynthesis' in window) {
+    const utterance = new SpeechSynthesisUtterance(texto);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 1.05;
+    
+    utterance.onstart = () => {
+      robotSvg.classList.add("robot-talking");
+      if (container) container.classList.add("robot-talking");
+    };
+    utterance.onend = () => {
+      robotSvg.classList.remove("robot-talking");
+      if (container) container.classList.remove("robot-talking");
+    };
+    utterance.onerror = () => {
+      robotSvg.classList.remove("robot-talking");
+      if (container) container.classList.remove("robot-talking");
+    };
+
+    window.speechSynthesis.speak(utterance);
+  } else {
+    robotSvg.classList.add("robot-talking");
+    if (container) container.classList.add("robot-talking");
+    
+    const duracaoMs = Math.min(Math.max(2000, texto.length * 45), 8000);
+    setTimeout(() => {
+      robotSvg.classList.remove("robot-talking");
+      if (container) container.classList.remove("robot-talking");
+    }, duracaoMs);
+  }
+}
 
 function mensagem(texto, autor) {
   const linha = document.createElement("p");
@@ -361,6 +529,7 @@ async function solicitar(acao, valor, rotulo) {
   ocupado = true;
   enviar.disabled = true;
   mensagem(rotulo, "voce");
+
   try {
     const http = await fetch("/chat", {
       method: "POST",
@@ -369,9 +538,13 @@ async function solicitar(acao, valor, rotulo) {
     });
     if (!http.ok) throw new Error("Falha no atendimento");
     const dados = await http.json();
+
     conversa.querySelectorAll(".opcoes button, .opcoes input, .paciente button, .paciente input, .paciente select").forEach(botao => botao.disabled = true);
     conversa.querySelectorAll(".paciente").forEach(form => form.remove());
+    
     mensagem(dados.texto, "bot");
+    animarFalaRobo(dados.texto);
+
     if (dados.paciente) {
       mostrarFormulario(dados.paciente, acao === "confirmar" ? valor : {});
     }
@@ -420,7 +593,9 @@ async function solicitar(acao, valor, rotulo) {
       campo.focus();
     }
   } catch {
-    mensagem("Não consegui conectar ao ClínicaBot. Confira se o servidor está aberto e tente novamente.", "bot");
+    const erroTexto = "Não consegui conectar ao ClínicaBot. Confira se o servidor está aberto e tente novamente.";
+    mensagem(erroTexto, "bot");
+    animarFalaRobo(erroTexto);
   } finally {
     ocupado = false;
     enviar.disabled = false;
